@@ -1,7 +1,7 @@
 # AGENTS.MD - JDCloud ACME Hook Development Guidelines
 
 ## Project Overview
-This is a Go-based tool that acts as a deployment hook for acme.sh to automatically deploy SSL certificates to JDCloud services (currently CDN). The project uses Go modules and follows standard Go project structure.
+This is a Go-based tool that acts as a deployment hook for acme.sh to automatically deploy SSL certificates to JDCloud services (currently CDN only). The project uses Go modules and follows standard Go project structure.
 
 ## Build Commands
 
@@ -167,4 +167,4 @@ import (
 - Binary installs to /usr/local/bin by default
 - Requires configuration file at /etc/jdcloud-acme-hook.toml
 - Designed to work with acme.sh as a deployment hook
-- Supports multiple JDCloud accounts and services
+- Currently supports only CDN service for multiple JDCloud accounts

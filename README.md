@@ -8,15 +8,15 @@
 [![GitHub license](https://img.shields.io/github/license/bububa/jdcloud-acme-hook.svg)](https://github.com/bububa/jdcloud-acme-hook/blob/master/LICENSE)
 [![GitHub release](https://img.shields.io/github/release/bububa/jdcloud-acme-hook.svg)](https://GitHub.com/bububa/jdcloud-acme-hook/releases/)
 
-## issue domain with acme.sh
+## Issue domain with acme.sh
 
 ```bash
 acme.sh --issue -d example.com -d *.example.com --dns dns_jd --keylength 2048
 ```
 
-## configuration
+## Configuration
 
-Create `/etc/jdcloud-acme-hook.toml` with your JD Cloud credentials. You can configure multiple services per account:
+Create `/etc/jdcloud-acme-hook.toml` with your JD Cloud credentials. You can configure multiple accounts:
 
 ```toml
 [[Accounts]]
@@ -25,15 +25,15 @@ Name="my-account-name"  # Replace with your account identifier
 [Accounts.CDN]
 AK="YOUR_ACCESS_KEY_HERE"      # Replace with your actual access key
 SK="YOUR_SECRET_KEY_HERE"      # Replace with your actual secret key
-Region="cn-north-1"        # Specify your region
+Region="cn-north-1"            # Specify your region
 ```
 
 You can configure multiple accounts by adding additional `[[Accounts]]` sections.
-Each service (CDN) is optional and will only be used if configured.
+Currently only CDN service is supported and will only be used if configured.
 
 ⚠️ **Security Warning**: Never commit real credentials to version control. Store this file securely with appropriate permissions (e.g., `chmod 600 /etc/jdcloud-acme-hook.toml`).
 
-## deploy script
+## Deploy script
 
 Create `~/.acme.sh/deploy/jdcloud_acme_hook.sh`:
 
@@ -73,6 +73,7 @@ jdcloud_acme_hook_deploy() {
     _err "JDCloud Certificate Deployment Failed."
     return 1
   fi
+}
 ```
 
 Make sure the script is executable:
@@ -81,13 +82,13 @@ Make sure the script is executable:
 chmod +x ~/.acme.sh/deploy/jdcloud_acme_hook.sh
 ```
 
-## deploy command
+## Deploy command
 
 ```bash
 acme.sh --deploy -d example.com --deploy-hook jdcloud_acme_hook
 ```
 
-## command-line usage
+## Command-line usage
 
 You can also run the tool directly to update certificates:
 
@@ -97,18 +98,19 @@ jdcloud-acme-hook -c /etc/jdcloud-acme-hook.toml certificate
 
 This will:
 
-1. Load certificate information from environment variables (set by acme.sh)
+1. Load certificate information from environment variables (`CERT_KEY_PATH`, `FULLCHAIN_PATH`, `CERT_DOMAIN`)
 2. Deploy the certificate to CDN domains if CDN configuration is present
 
-## services supported
+## Services supported
 
-This hook supports deploying certificates to:
+This hook currently supports deploying certificates to:
 
 - **CDN**: Content Delivery Network SSL certificates
 
 The service will automatically determine which services to deploy to based on your configuration file.
+Currently only CDN service is implemented.
 
-## troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -126,15 +128,11 @@ The service will automatically determine which services to deploy to based on yo
    - Check that acme.sh generates certificate files in the expected location
 
 4. **Service-specific deployment failures**
-   - Some services may require additional permissions beyond basic access keys
-   - Verify that the domain is properly registered with the respective service (CDN, SLB, etc.)
+   - CDN service requires domain to be registered with JD Cloud CDN
+   - Verify that the domain is properly registered with CDN service
 
 ### Debugging Tips
 
 - Enable detailed logging by setting the `SLOG_LEVEL` environment variable to `debug`
 - Check the JD Cloud console to confirm successful certificate uploads
 - Verify service-specific configurations (domain binding, listeners, etc.) are properly set up in JD Cloud console
-
-```
-
-```
